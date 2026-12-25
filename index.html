@@ -1,13 +1,194 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GANGA AI</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GANGA AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080b16;color:white;
+ font-family:Arial,sans-serif;
+ height:100vh;display:flex;flex-direction:column
+}
+header{
+ padding:17px;display:flex;align-items:center;
+ justify-content:space-between;
+ background:#101629;border-bottom:1px solid #25304b
+}
+.logo{font-size:23px;font-weight:bold;color:#83aaff}
+.sub{font-size:11px;color:#929db7;margin-top:4px}
+button{cursor:pointer;border:0;color:white}
+.topbtn{background:#202b43;padding:10px;border-radius:10px}
+#chat{
+ flex:1;overflow-y:auto;padding:18px 13px
+}
+.welcome{text-align:center;margin-top:65px}
+.circle{
+ width:75px;height:75px;border-radius:25px;
+ background:linear-gradient(135deg,#2678ff,#a34bff);
+ display:grid;place-items:center;font-size:32px;
+ margin:auto;box-shadow:0 0 35px #456bff66
+}
+.welcome h2{margin-bottom:8px}
+.welcome p{color:#9ca9c6;font-size:13px}
+.msg{
+ max-width:88%;padding:13px 15px;
+ border-radius:17px;margin:13px 0;
+ line-height:1.5;font-size:14px;white-space:pre-wrap
+}
+.user{background:#315bd9;margin-left:auto}
+.ai{background:#192238;border:1px solid #293956}
+#tools{
+ display:flex;gap:9px;justify-content:center;
+ padding:12px;flex-wrap:wrap
+}
+.tool{
+ background:#151f35;border:1px solid #293957;
+ padding:10px 13px;border-radius:20px;font-size:12px
+}
+footer{
+ padding:12px;background:#101629;
+ border-top:1px solid #293957
+}
+.inputbox{
+ display:flex;align-items:center;gap:7px;
+ background:#1a243a;padding:7px;border-radius:16px
+}
+input{
+ flex:1;min-width:0;background:transparent;
+ border:0;outline:0;color:white;padding:10px;font-size:14px
+}
+.send{
+ background:linear-gradient(135deg,#347bff,#984cff);
+ padding:12px 15px;border-radius:12px;font-size:17px
+}
+.note{text-align:center;color:#77839d;font-size:10px;margin-top:9px}
+#history{
+ display:none;padding:12px;background:#111a2d;
+ color:#b9c9e9;font-size:13px
+}
+</style>
 </head>
-<body style="background:#080b16;color:white;text-align:center;font-family:Arial;padding:40px">
-  <h1>GANGA AI</h1>
-  <p>My Personal AI Assistant</p>
-  <p>Namaste! Main GANGA AI hoon.</p>
+<body>
+
+<header>
+ <div>
+  <div class="logo">✦ GANGA AI</div>
+  <div class="sub">YOUR PERSONAL AI ASSISTANT</div>
+ </div>
+ <div>
+  <button class="topbtn" onclick="newChat()">＋</button>
+  <button class="topbtn" onclick="showHistory()">☰</button>
+ </div>
+</header>
+
+<div id="history">
+ <b>Chat History</b>
+ <div id="historyList">No previous chats</div>
+</div>
+
+<main id="chat">
+ <div class="welcome" id="welcome">
+  <div class="circle">✦</div>
+  <h2>Namaste! 👋</h2>
+  <p>Main GANGA AI hoon.<br>
+  Aapka personal AI assistant.</p>
+ </div>
+</main>
+
+<div id="tools">
+ <button class="tool" onclick="document.getElementById('photo').click()">▧ Image</button>
+ <button class="tool" onclick="voiceInput()">🎙 Voice</button>
+ <button class="tool" onclick="speakLast()">🔊 Speak</button>
+ <input type="file" id="photo" accept="image/*" hidden
+ onchange="photoSelected(this)">
+</div>
+
+<footer>
+ <div class="inputbox">
+  <input id="message" placeholder="GANGA AI se kuch puchho..."
+  onkeydown="if(event.key==='Enter')sendMessage()">
+  <button class="send" onclick="sendMessage()">➤</button>
+ </div>
+ <div class="note">GANGA AI • Personal Assistant</div>
+</footer>
+
+<script>
+let lastAnswer="";
+let messages=[];
+
+function addMessage(text,type){
+ const chat=document.getElementById("chat");
+ document.getElementById("welcome").style.display="none";
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+ return div;
+}
+
+function sendMessage(){
+ const input=document.getElementById("message");
+ const text=input.value.trim();
+ if(!text)return;
+ input.value="";
+ addMessage(text,"user");
+ messages.push(text);
+ const reply=addMessage(
+ "GANGA AI ka interface taiyar hai! Gemini AI connection agle step mein jodenge.",
+ "ai"
+ );
+ lastAnswer=reply.textContent;
+}
+
+function newChat(){
+ document.getElementById("chat").innerHTML=
+ '<div class="welcome" id="welcome"><div class="circle">✦</div><h2>Namaste! 👋</h2><p>Main GANGA AI hoon.<br>Aapka personal AI assistant.</p></div>';
+ messages=[];
+ lastAnswer="";
+}
+
+function showHistory(){
+ const box=document.getElementById("history");
+ box.style.display=box.style.display==="block"?"none":"block";
+ document.getElementById("historyList").textContent=
+ messages.length?messages.join(" • "):"No previous chats";
+}
+
+function speakLast(){
+ if(!lastAnswer)return;
+ if(!("speechSynthesis" in window)){
+ alert("Speech is not supported in this browser");
+ return;
+ }
+ speechSynthesis.cancel();
+ const speech=new SpeechSynthesisUtterance(lastAnswer);
+ speech.lang="hi-IN";
+ speech.rate=0.95;
+ speechSynthesis.speak(speech);
+}
+
+function voiceInput(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert("Voice input is not supported in this browser.");return;}
+ const recognition=new SR();
+ recognition.lang="hi-IN";
+ recognition.onresult=e=>{
+ document.getElementById("message").value=
+ e.results[0][0].transcript;
+ };
+ recognition.start();
+}
+
+function photoSelected(input){
+ if(input.files.length){
+ addMessage("Image selected: "+input.files[0].name,"user");
+ addMessage("Image understanding Gemini connection ke baad enable hoga.","ai");
+ }
+}
+</script>
 </body>
 </html>
